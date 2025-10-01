@@ -1,0 +1,26 @@
+from flask import Flask, request, render_template
+import cv2
+import numpy as np
+from analysis import analyze_chart  # your custom AI function
+
+app = Flask(__name__)
+
+@app.route("/", methods=["GET", "POST"])
+def upload_file():
+    if request.method == "POST":
+        file = request.files["file"]
+        img = cv2.imdecode(np.frombuffer(file.read(), np.uint8), cv2.IMREAD_COLOR)
+        
+        # Run your analysis function
+        signal = analyze_chart(img)
+        
+        return f"Recommendation: {signal}"
+    return '''
+    <form method="post" enctype="multipart/form-data">
+      <input type="file" name="file">
+      <input type="submit" value="Analyze">
+    </form>
+    '''
+
+if __name__ == "__main__":
+    app.run(debug=True)
